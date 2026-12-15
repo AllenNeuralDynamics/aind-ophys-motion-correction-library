@@ -44,7 +44,9 @@ Suite2P algorithm and per-plane data preparation: reference-image creation
 plots (`make_png`, `make_nonrigid_png`, `flow_png`), registration metrics
 (`compute_crispness`, `compute_residual_optical_flow`), and the input
 discovery helpers (`find_multiplane_input`, `find_singleplane_input`,
-`singleplane_motion_correction`, `truncate_for_debug`).
+`find_tiff_stack_plane`, `singleplane_motion_correction`,
+`truncate_for_debug`). A multi-plane TIFF stack task is handed one plane's
+movie, named after its plane id, and registers it the single-plane way.
 
 ### `settings.py`
 
@@ -85,7 +87,7 @@ plane basename:
 | `processing.json` | full `Processing` document for this plane |
 | `quality_control.json` | full `QualityControl` document for this plane |
 
-TIFF-stack single-plane runs additionally write `trial_locations.json` and
+TIFF-stack runs additionally write `trial_locations.json` and
 `epoch_locations.json`. `flow_png` writes `*_PC<n>low/high/rof.png` beside the
 registration summary when registration principal components are available.
 

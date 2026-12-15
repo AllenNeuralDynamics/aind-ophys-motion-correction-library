@@ -1946,6 +1946,49 @@ def find_singleplane_input(
     return h5_file, make_output_directory(output_dir, plane_id)
 
 
+def find_tiff_stack_plane(
+    data_dir: Path, fov_ids: Tuple[str, ...]
+) -> Tuple[Path, str]:
+    """Locate the one plane movie of a multi-plane TIFF stack task.
+
+    The converter names each plane's movie ``<plane id>.h5``, and a
+    multi-plane task is handed exactly one of them.
+
+    Parameters
+    ----------
+    data_dir : Path
+        Input directory, searched recursively.
+    fov_ids : tuple of str
+        Canonical plane ids of the acquisition.
+
+    Returns
+    -------
+    tuple of (Path, str)
+        The plane's HDF5 movie and its plane id.
+
+    Raises
+    ------
+    FileNotFoundError
+        If no movie is named after a plane id.
+    ValueError
+        If movies for more than one plane are present.
+    """
+    movies = sorted(f for f in search(data_dir, "*.h5") if f.stem in fov_ids)
+    if not movies:
+        raise FileNotFoundError(
+            f"No movie named after a plane id {list(fov_ids)} found under "
+            f"{data_dir}"
+        )
+    if len(movies) > 1:
+        raise ValueError(
+            f"Movies for {len(movies)} planes found under {data_dir} "
+            f"({[m.name for m in movies]}); a multi-plane task processes "
+            "one plane."
+        )
+    logger.info("Found raw time series to process %s", movies[0])
+    return movies[0], movies[0].stem
+
+
 def singleplane_motion_correction(
     h5_file: Path,
     output_dir: Path,

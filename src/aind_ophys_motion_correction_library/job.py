@@ -92,6 +92,15 @@ def _resolve_plane_input(
             data_dir, "*/pophys", required=False
         ) or find_one(data_dir, "pophys")
         output_dir = reg.make_output_directory(results_root, unique_id)
+    elif (
+        data_type == "h5"
+        and mu.is_tiff_stack(metadata)
+        and len(metadata.fov_ids) > 1
+    ):
+        input_file, unique_id = reg.find_tiff_stack_plane(
+            data_dir, metadata.fov_ids
+        )
+        output_dir = reg.make_output_directory(results_root, unique_id)
     elif data_type == "h5" and mu.is_tiff_stack(metadata):
         # The Bergamo converter names its stitched movie after the plane id
         # (e.g. plane_0/plane_0.h5) -- the same id this task uses to name its
