@@ -156,7 +156,7 @@ def resolve_plane_id(
 
 
 def is_tiff_stack(metadata: MotionCorrectionMetadata) -> bool:
-    """Return whether the acquisition is a stitched single-plane TIFF stack.
+    """Return whether the raw movies are a TIFF stack, one movie per plane.
 
     Parameters
     ----------

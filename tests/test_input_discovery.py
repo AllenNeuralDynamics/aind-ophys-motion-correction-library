@@ -105,6 +105,35 @@ class TestMetadataBehindSymlink(unittest.TestCase):
         self.assertEqual(len(metadata.fov_ids), 8)
 
 
+class TestTiffStackPlaneBehindSymlink(unittest.TestCase):
+    """find_tiff_stack_plane picks the movie named after a plane id."""
+
+    FOV_IDS = ("plane_0", "plane_1", "plane_10")
+
+    def test_finds_the_plane_movie(self) -> None:
+        """Only an exact plane-id stem matches; prefixes do not."""
+        files = {"plane_10/plane_10.h5": "", "plane_10/plane_10_x.h5": ""}
+        with _behind_symlink(files) as root:
+            h5_file, plane_id = reg.find_tiff_stack_plane(root, self.FOV_IDS)
+            self.assertEqual(plane_id, "plane_10")
+            self.assertEqual(h5_file.name, "plane_10.h5")
+
+    def test_no_plane_movie_raises(self) -> None:
+        """A task with no plane movie fails, naming the ids looked for."""
+        with _behind_symlink({"other/other.h5": ""}) as root:
+            with self.assertRaises(FileNotFoundError) as ctx:
+                reg.find_tiff_stack_plane(root, self.FOV_IDS)
+        self.assertIn("plane_0", str(ctx.exception))
+
+    def test_several_plane_movies_raise(self) -> None:
+        """A task handed several planes fails instead of picking one."""
+        files = {"plane_0/plane_0.h5": "", "plane_1/plane_1.h5": ""}
+        with _behind_symlink(files) as root:
+            with self.assertRaises(ValueError) as ctx:
+                reg.find_tiff_stack_plane(root, self.FOV_IDS)
+        self.assertIn("2 planes", str(ctx.exception))
+
+
 class TestMultiplaneInputBehindSymlink(unittest.TestCase):
     """find_multiplane_input follows a symlinked staging directory."""
 

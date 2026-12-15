@@ -235,6 +235,41 @@ class TestJobPlaneResolution(unittest.TestCase):
         self.assertNotEqual(ctx["unique_id"], metadata.dataset_name)
         self.assertEqual(ctx["input_file"], movie)
 
+    def test_multiplane_tiff_stack_task_names_its_plane(self) -> None:
+        """A multi-plane TIFF stack task resolves the plane it was handed."""
+        directory = Path(tempfile.mkdtemp())
+        (directory / "metadata.json").write_text(
+            json.dumps(
+                {
+                    "frame_rate": 5.1,
+                    "session_start_time": "2026-01-01T00:00:00-05:00",
+                    "raw_format": "tiff_stack",
+                    "planes": [{"plane_index": i} for i in range(3)],
+                    "epochs": [{"tiff_stem": "file", "reference": True}],
+                }
+            )
+        )
+        plane_dir = directory / "plane_1"
+        plane_dir.mkdir()
+        movie = plane_dir / "plane_1.h5"
+        movie.touch()
+        metadata = mu.load_motion_correction_metadata(directory)
+        core = CoreMetadata.load(directory)
+        results = Path(tempfile.mkdtemp())
+        settings = SimpleNamespace(
+            input_dir=directory,
+            output_dir=results,
+            data_type="h5",
+            frame_rate=None,
+        )
+        ctx = job._resolve_plane_input(settings, metadata, core)
+        self.assertEqual(ctx["unique_id"], "plane_1")
+        self.assertEqual(ctx["input_file"], movie)
+        self.assertEqual(ctx["frame_rate_hz"], 5.1)
+        self.assertEqual(
+            ctx["output_dir"], results / "plane_1" / "motion_correction"
+        )
+
 
 class TestRegistrationOutputParameters(unittest.TestCase):
     """Scalar summary statistics describing the registered movie."""
