@@ -68,7 +68,7 @@ class TestQualityControlCollector(unittest.TestCase):
             qc.build_fov_quality_metric("plane_0", "b.png"),
         ]
         q = qc.build_quality_control(metrics)
-        self.assertEqual(q.default_grouping, ["evaluation"])
+        self.assertEqual(q.default_grouping, ["type", "evaluation"])
         self.assertEqual(len(q.metrics), 2)
         out = qc.write_quality_control_json(q, d)
         self.assertEqual(out.name, "quality_control.json")
